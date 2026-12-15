@@ -19,3 +19,52 @@ fetch_cdc_data <- function(dataset_id, limit = 50000) {
     req_perform() |>
     resp_body_json(simplifyVector = TRUE)
 }
+
+#Query
+query_nndss <- function(query) {
+  
+  request <- httr2::request(NNDSS_URL) |>
+    httr2::req_headers(
+      `X-App-Token` = CDC_API_TOKEN
+    ) |>
+    httr2::req_url_query(
+      `$query` = query
+    ) |>
+    httr2::req_timeout(30) |>
+    httr2::req_retry(max_tries = 3)
+  
+  response <- httr2::req_perform(request)
+  
+  httr2::resp_body_json(
+    response,
+    simplifyVector = TRUE
+  )
+}
+
+#Fetch
+fetch_nndss <- function(
+    disease = "Pertussis",
+    area = "US RESIDENTS",
+    year = 2025
+) {
+  
+  # Escape quotes in text filters
+  disease <- gsub("'", "''", disease, fixed = TRUE)
+  area <- gsub("'", "''", area, fixed = TRUE)
+  year <- as.integer(year)
+  
+  stopifnot(length(year) == 1, !is.na(year))
+  
+  query <- sprintf(
+    "SELECT states, year, week, label,
+            m1, m1_flag, m3
+     WHERE label = '%s'
+       AND states = '%s'
+       AND year = '%d'
+     ORDER BY week ASC
+     LIMIT 1000",
+    disease, area, year
+  )
+  
+  query_nndss(query)
+}
