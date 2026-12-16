@@ -15,12 +15,12 @@ plot_weekly_cases <- function(data) {
   ) +
     
     ggplot2::geom_col(
-      ggplot2::aes(y = cases),
+      (y = cases),
       fill = "steelblue"
     ) +
     
     ggplot2::geom_line(
-      ggplot2::aes(y = moving_avg),
+      aes(y = moving_avg),
       color = "orange",
       linewidth = 1.2
     ) +
