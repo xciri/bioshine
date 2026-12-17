@@ -22,23 +22,17 @@ fetch_cdc_data <- function(dataset_id, limit = 50000) {
 
 #Query
 query_nndss <- function(query) {
-  
-  request <- httr2::request(NNDSS_URL) |>
-    httr2::req_headers(
-      `X-App-Token` = CDC_API_TOKEN
-    ) |>
-    httr2::req_url_query(
-      `$query` = query
-    ) |>
+  req <- httr2::request(NNDSS_URL) |>
+    httr2::req_url_query(`$query` = query) |>
     httr2::req_timeout(30) |>
     httr2::req_retry(max_tries = 3)
   
-  response <- httr2::req_perform(request)
+  if (nzchar(CDC_API_TOKEN)) {
+    req <- req |> httr2::req_headers(`X-App-Token` = CDC_API_TOKEN)
+  }
   
-  httr2::resp_body_json(
-    response,
-    simplifyVector = TRUE
-  )
+  response <- httr2::req_perform(req)
+  httr2::resp_body_json(response, simplifyVector = TRUE)
 }
 
 #Fetch

@@ -4,7 +4,6 @@ library(httr2)
 library(dplyr)
 library(ggplot2)
 library(yaml)
-library(bslib)
 
 source("R/config.R")
 source("R/api.R")
