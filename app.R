@@ -11,3 +11,11 @@ source("R/api.R")
 source("R/etl.R")
 source("visualizations.R")
 source("R/statistics.R")
+
+source("ui.R")
+source("server.R")
+
+shinyApp(
+  ui = ui,
+  server = server
+)
