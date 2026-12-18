@@ -62,3 +62,31 @@ fetch_nndss <- function(
   
   query_nndss(query)
 }
+
+#Metadata querying
+fetch_nndss_diseases <- function(area = "US RESIDENTS") {
+  area <- gsub("'", "''", area, fixed = TRUE)
+  query <- sprintf(
+    "SELECT DISTINCT label
+     WHERE states = '%s' AND label IS NOT NULL
+     ORDER BY label ASC
+     LIMIT 1000",
+    area
+  )
+  res <- query_nndss(query)
+  sort(unique(res$label))
+}
+fetch_nndss_years <- function(disease, area = "US RESIDENTS") {
+  disease <- gsub("'", "''", disease, fixed = TRUE)
+  area <- gsub("'", "''", area, fixed = TRUE)
+  query <- sprintf(
+    "SELECT DISTINCT year
+     WHERE label = '%s' AND states = '%s' AND year IS NOT NULL
+     ORDER BY year DESC
+     LIMIT 100",
+    disease, area
+  )
+  res <- query_nndss(query)
+  sort(unique(as.integer(res$year)), decreasing = TRUE)
+}
+

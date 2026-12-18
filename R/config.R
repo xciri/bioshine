@@ -1,6 +1,5 @@
 CDC_API_TOKEN <- Sys.getenv("CDC_API_TOKEN")
 
-
 REFRESH_INTERVAL <- 15 * 60 * 1000
 
 DATASETS <- yaml::read_yaml("config/datasets.yml")

@@ -16,15 +16,15 @@ ui <- page_sidebar(
     selectInput(
       "disease",
       "Disease",
-      choices = c("Pertussis"),
-      selected = "Pertussis"
+      choices = c("Loading..." = ""),
+      selected = ""
     ),
     
     selectInput(
       "year",
       "Reporting Year",
-      choices = 2022,
-      selected = 2022
+      choices = c("Loading..." = ""),
+      selected = ""
     ),
     
     actionButton(

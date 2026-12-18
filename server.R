@@ -1,20 +1,51 @@
 
 server <- function(input, output, session) {
   
-  # =====================================
-  # APPLICATION STATE
-  # =====================================
-  
+#api state
   last_updated <- reactiveVal(NULL)
   api_status <- reactiveVal("Connecting...")
   
   
-  # =====================================
-  # DATA ACQUISITION
-  # =====================================
+#Data acquisition
+
+# 1. Populate diseases once when the session starts
+observe({
+    diseases <- tryCatch(
+      fetch_nndss_diseases(area = "US RESIDENTS"),
+      error = function(e) "Pertussis"
+    )
+    default_disease <- if ("Pertussis" %in% diseases) "Pertussis" else diseases[1]
+    updateSelectInput(
+      session, "disease",
+      choices = diseases,
+      selected = default_disease
+    )
+  })
+  # 2. Cascade: update available years whenever disease changes
+  observeEvent(input$disease, {
+    req(nzchar(input$disease))
+    years <- tryCatch(
+      fetch_nndss_years(disease = input$disease, area = "US RESIDENTS"),
+      error = function(e) integer(0)
+    )
+    req(length(years) > 0)
+    current_year <- suppressWarnings(as.integer(isolate(input$year)))
+    selected_year <- if (!is.na(current_year) && current_year %in% years) {
+      current_year
+    } else {
+      years[1] # most recent year (sorted DESC)
+    }
+    updateSelectInput(
+      session, "year",
+      choices = years,
+      selected = selected_year
+    )
+  })
   
-  disease_data <- reactive({
+disease_data <- reactive({
     
+  req(input$disease, input$year)
+  
     invalidateLater(
       REFRESH_INTERVAL,
       session
@@ -52,10 +83,7 @@ server <- function(input, output, session) {
   })
   
   
-  # =====================================
-  # STATISTICAL MODEL
-  # =====================================
-  
+#Statistical model
   trend_model <- reactive({
     
     data <- disease_data()
@@ -79,10 +107,7 @@ server <- function(input, output, session) {
   })
   
   
-  # =====================================
-  # STATISTICAL RESULTS
-  # =====================================
-  
+#Results
   trend_stats <- reactive({
     
     summarize_trend(trend_model())
@@ -96,10 +121,7 @@ server <- function(input, output, session) {
   })
   
   
-  # =====================================
-  # DISEASE OVERVIEW OUTPUTS
-  # =====================================
-  
+#Overview outputs
   output$total_cases <- renderText({
     
     data <- disease_data()
@@ -168,10 +190,7 @@ server <- function(input, output, session) {
   })
   
   
-  # =====================================
-  # STATISTICAL ANALYSIS OUTPUTS
-  # =====================================
-  
+# STATISTICAL ANALYSIS OUTPUTS
   output$trend_growth <- renderText({
     
     sprintf(
